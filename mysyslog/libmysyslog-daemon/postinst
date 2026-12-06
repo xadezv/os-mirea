@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    deb-systemd-helper unmask mysyslog-daemon.service >/dev/null
+    if deb-systemd-helper was-enabled mysyslog-daemon.service; then
+        deb-systemd-helper enable mysyslog-daemon.service >/dev/null
+    else
+        deb-systemd-helper update-state mysyslog-daemon.service >/dev/null
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        action=start
+        if [ -n "${2-}" ]; then action=try-restart; fi
+        deb-systemd-invoke "$action" mysyslog-daemon.service >/dev/null
+    fi
+fi
