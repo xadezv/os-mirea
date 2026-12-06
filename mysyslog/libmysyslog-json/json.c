@@ -5,7 +5,8 @@
 #include <json-c/json_c_version.h>
 
 static int
-add_field (struct json_object *root, const char *key, struct json_object *value)
+add_field (struct json_object *root, const char *key,
+           struct json_object *value)
 {
   if (!value)
     return -1;
@@ -41,8 +42,8 @@ mysyslog_write_record (FILE *stream, const struct mysyslog_record *record)
     errno = ENOMEM;
   else
     {
-      const char *json = json_object_to_json_string_ext (root,
-                                                        JSON_C_TO_STRING_PLAIN);
+      const char *json =
+        json_object_to_json_string_ext (root, JSON_C_TO_STRING_PLAIN);
       if (!json)
         errno = ENOMEM;
       else if (fprintf (stream, "%s\n", json) >= 0)
