@@ -1,0 +1,11 @@
+/build/
+/repo/
+**/build/
+*.o
+*.a
+*.so
+*.so.*
+*.deb
+*.log
+*.tmp
+*~
