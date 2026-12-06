@@ -2,14 +2,23 @@
 
 #include <errno.h>
 #include <json-c/json.h>
+#include <json-c/json_c_version.h>
 
 static int
 add_field (struct json_object *root, const char *key, struct json_object *value)
 {
   if (!value)
     return -1;
+#if JSON_C_VERSION_NUM < (13 << 8)
+  /* The json-c 0.12 API on Astra 1.7 has no return value here. */
+  json_object_object_add (root, key, value);
+  struct json_object *found;
+  if (json_object_object_get_ex (root, key, &found))
+    return 0;
+#else
   if (json_object_object_add (root, key, value) == 0)
     return 0;
+#endif
   json_object_put (value);
   return -1;
 }
